@@ -271,5 +271,5 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         with:
           branch: main
-          commit_message: "chore(release): ${{ needs.prepare.outputs.tag }} [skip ci]"
+          commit_message: "chore(release): ${{ needs.prepare.outputs.tag }} [skip ci] [skip changelog]"
           file_pattern: CHANGELOG.md src-tauri/Cargo.toml src-tauri/tauri.conf.json flatpak/dev.brunopaz.openapi-editor.metainfo.xml

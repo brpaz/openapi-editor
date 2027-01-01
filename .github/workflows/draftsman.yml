@@ -1,0 +1,30 @@
+name: Draftsman
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: draftsman
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: Update Release Draft
+    permissions:
+      # write permission is required to create a github release
+      contents: write
+      # used to link each commit to its pull request
+      pull-requests: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The notes are built from the commits since the last tag.
+          fetch-depth: 0
+
+      - uses: brpaz/draftsman@5521a55b85968a76dca71bc7edfc3b9d6a95e1a2 # v0.4.1
+        with:
+          command: draft
+          backend: github
+          token: ${{ secrets.GITHUB_TOKEN }}
