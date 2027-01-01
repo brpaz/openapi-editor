@@ -75,7 +75,6 @@
         libglvnd
         vulkan-loader
       ]))
-      "/usr/lib64"
     ]}"
     export GIO_MODULE_PATH="${pkgs.glib-networking}/lib/gio/modules"
     export GTK_PATH="${pkgs.libcanberra-gtk3}/lib/gtk-3.0"
