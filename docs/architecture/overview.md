@@ -119,7 +119,7 @@ User presses Ctrl+Z
   ↓
 Zundo's temporal middleware restores previous state
   ↓
-spec-store.spec + yamlDocument + isDirty restored
+spec-store.spec + yamlDocument restored, isDirty recomputed
   ↓
 buildTree() re-runs → tree updates
   ↓

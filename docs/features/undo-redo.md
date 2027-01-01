@@ -24,7 +24,6 @@ export const useSpecStore = create<SpecStore>()(
       partialize: (state) => ({
         spec: state.spec,
         yamlDocument: state.yamlDocument,
-        isDirty: state.isDirty,
       }),
       equality: (pastState, currentState) =>
         pastState.spec === currentState.spec,
@@ -61,19 +60,18 @@ const futureStates = useTemporalStore((state) => state.futureStates);
 partialize: (state): UndoState => ({
   spec: state.spec,
   yamlDocument: state.yamlDocument,
-  isDirty: state.isDirty,
 })
 ```
 
 **Included in undo history:**
 - `spec`: The OpenAPI object
 - `yamlDocument`: The eemeli/yaml Document AST
-- `isDirty`: Unsaved changes flag
 
 **Excluded from undo history:**
 - `selectedPath`: UI state (selection should persist across undo/redo)
 - `validationResult`: Re-computed after each undo/redo
-- `filePath`: File path never changes during editing
+- `filePath`, `savedContent`: describe the file on disk, which undo doesn't change
+- `isDirty`: derived from the document and `savedContent`
 
 **Why partialize?** Without it, every UI state change (selection, validation) would create undo states, polluting history with non-editing actions.
 
@@ -245,7 +243,6 @@ spec-store.updateField(path, value)
 Store state changes:
   - spec updated
   - yamlDocument updated
-  - isDirty = true
   ↓
 Zundo's temporal middleware:
   1. Check equality (pastState.spec === currentState.spec)
@@ -272,7 +269,8 @@ Zundo restores previous state:
 spec-store state changes:
   - spec restored
   - yamlDocument restored
-  - isDirty restored
+  ↓
+isDirty recomputed against savedContent
   ↓
 Tree rebuilds from restored spec
   ↓
@@ -298,7 +296,8 @@ Zundo restores next state:
 spec-store state changes:
   - spec restored
   - yamlDocument restored
-  - isDirty restored
+  ↓
+isDirty recomputed against savedContent
   ↓
 UI re-renders with restored values
 ```
@@ -322,7 +321,6 @@ updateField: (path, value) => {
   set({
     yamlDocument: newDocument,
     spec: documentToSpec(newDocument),
-    isDirty: true,
   });
 }
 ```
@@ -335,40 +333,11 @@ updateField: (path, value) => {
 
 ### Clearing History
 
-History is cleared on file open:
+`openFile` and `newSpec` clear the history, so undo never puts one file's content under another file's path.
 
-```typescript
-// In file-actions.ts
-export async function openFile() {
-  // Load file
-  const { document, spec } = parseYaml(content);
-  
-  // Update store
-  useSpecStore.getState().setSpec(spec, document, filePath);
-  
-  // Clear undo history
-  useTemporalStore.getState().clear();
-}
-```
+### Dirty Flag
 
-**Why?** Undoing to a different file's state would be confusing. New file = fresh history.
-
-### Dirty Flag on Undo
-
-The dirty flag is part of undo state:
-
-```typescript
-// Before edit
-{ spec, yamlDocument, isDirty: false }
-
-// After edit
-{ spec, yamlDocument, isDirty: true }
-
-// After undo
-{ spec, yamlDocument, isDirty: false }  // Restored!
-```
-
-**Result**: Undoing to the initial state clears the dirty flag. Users can undo all changes and close without "unsaved changes" prompt.
+`isDirty` is true when the document differs from `savedContent`, the content last read from or written to disk. Undo, redo and save all keep it accurate. A pasted spec has no saved content and is always dirty.
 
 ### Selection Preservation
 

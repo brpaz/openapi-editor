@@ -85,7 +85,7 @@ const validateSpecDebounced = debounce(async () => {
 // Triggered on every spec change
 updateField: (path, value) => {
   applyEdit(document, path, value);
-  set({ spec: documentToSpec(document), isDirty: true });
+  set({ spec: documentToSpec(document) });
   validateSpecDebounced();  // Schedule validation
 }
 ```

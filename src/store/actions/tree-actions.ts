@@ -1,3 +1,4 @@
+import { isSeq } from "yaml";
 import { useSpecStore } from "../spec-store";
 import type { HttpMethod } from "../../types/tree";
 
@@ -84,6 +85,35 @@ export function addTagAction(name: string): void {
   const index = tags.length;
   store.updateField(["tags"], [...tags, { name }]);
   store.setSelectedPath(["tags", index.toString()]);
+}
+
+export function addOperationParameterAction(
+  operationPath: string[],
+  index: number,
+): void {
+  const store = useSpecStore.getState();
+  const parameter = { name: "", in: "query" };
+  // A missing list has to be created as an array: setting index "0" would create a map.
+  if (index === 0) {
+    store.updateField([...operationPath, "parameters"], [parameter]);
+  } else {
+    store.updateField([...operationPath, "parameters", index.toString()], parameter);
+  }
+}
+
+export function removeParameterAction(
+  operationPath: string[],
+  index: number,
+): void {
+  const store = useSpecStore.getState();
+  const listPath = [...operationPath, "parameters"];
+  const list = store.yamlDocument?.getIn(listPath);
+  if (!isSeq(list)) return;
+
+  // Delete in place: rewriting the list would drop $refs' comments and formatting.
+  store.removeElement(
+    list.items.length === 1 ? listPath : [...listPath, index.toString()],
+  );
 }
 
 export function deleteNodeAction(path: string[]): void {

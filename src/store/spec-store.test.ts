@@ -102,9 +102,11 @@ describe("spec-store", () => {
   });
 
   describe("removeElement", () => {
-    it("removes a key and sets isDirty", () => {
-      getState().newSpec();
-      getState().addElement(["paths"], "/users", {});
+    it("removes a key and sets isDirty", async () => {
+      await getState().openFile(
+        "/test/file.yaml",
+        VALID_YAML.replace("paths: {}", "paths:\n  /users: {}"),
+      );
       getState().removeElement(["paths", "/users"]);
       const state = getState();
       expect(state.isDirty).toBe(true);
@@ -152,12 +154,13 @@ describe("spec-store", () => {
     });
   });
 
-  describe("markClean", () => {
-    it("sets isDirty to false", () => {
+  describe("markSaved", () => {
+    it("records the path and clears isDirty", () => {
       getState().newSpec();
       getState().updateField(["info", "title"], "Dirty");
       expect(getState().isDirty).toBe(true);
-      getState().markClean();
+      getState().markSaved("/test/new.yaml", getState().save() ?? "");
+      expect(getState().filePath).toBe("/test/new.yaml");
       expect(getState().isDirty).toBe(false);
     });
   });

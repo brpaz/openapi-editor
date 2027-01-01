@@ -33,6 +33,7 @@ const initialState: SpecState = {
   spec: null,
   yamlDocument: null,
   filePath: null,
+  savedContent: null,
   isDirty: false,
   selectedPath: null,
   validation: emptyValidation,
@@ -41,7 +42,6 @@ const initialState: SpecState = {
 type UndoState = {
   spec: oas31.OpenAPIObject | null;
   yamlDocument: Document | null;
-  isDirty: boolean;
 };
 
 function triggerValidation(
@@ -58,7 +58,7 @@ export const useSpecStore = create<SpecStore>()(
     (set, get) => ({
       ...initialState,
 
-      openFile: async (path: string, content: string) => {
+      openFile: async (path: string | null, content: string) => {
         const outcome = parseYaml(content);
         if (!outcome.ok) {
           throw new Error(`Failed to parse YAML: ${outcome.error}`);
@@ -77,10 +77,12 @@ export const useSpecStore = create<SpecStore>()(
           spec,
           yamlDocument: outcome.result.document,
           filePath: path,
-          isDirty: false,
+          savedContent: path === null ? null : stringifyYaml(outcome.result.document),
           selectedPath: null,
           validation: emptyValidation,
         });
+        // History must not cross documents: undo would put one file's content under another's path.
+        useSpecStore.temporal.getState().clear();
 
         triggerValidation(outcome.result.document, get().setValidation);
       },
@@ -95,10 +97,11 @@ export const useSpecStore = create<SpecStore>()(
           spec: outcome.result.spec,
           yamlDocument: outcome.result.document,
           filePath: null,
-          isDirty: false,
+          savedContent: stringifyYaml(outcome.result.document),
           selectedPath: null,
           validation: emptyValidation,
         });
+        useSpecStore.temporal.getState().clear();
 
         triggerValidation(outcome.result.document, get().setValidation);
       },
@@ -126,7 +129,6 @@ export const useSpecStore = create<SpecStore>()(
         set({
           spec: newSpec,
           yamlDocument: newDoc,
-          isDirty: true,
         });
 
         triggerValidation(newDoc, get().setValidation);
@@ -143,7 +145,6 @@ export const useSpecStore = create<SpecStore>()(
         set({
           spec: newSpec,
           yamlDocument: newDoc,
-          isDirty: true,
         });
 
         triggerValidation(newDoc, get().setValidation);
@@ -162,7 +163,6 @@ export const useSpecStore = create<SpecStore>()(
         set({
           spec: newSpec,
           yamlDocument: newDoc,
-          isDirty: true,
         });
 
         triggerValidation(newDoc, get().setValidation);
@@ -176,8 +176,8 @@ export const useSpecStore = create<SpecStore>()(
         set({ validation: result });
       },
 
-      markClean: () => {
-        set({ isDirty: false });
+      markSaved: (path: string, content: string) => {
+        set({ filePath: path, savedContent: content });
       },
 
       reset: () => {
@@ -188,13 +188,28 @@ export const useSpecStore = create<SpecStore>()(
       partialize: (state): UndoState => ({
         spec: state.spec,
         yamlDocument: state.yamlDocument,
-        isDirty: state.isDirty,
       }),
       equality: (pastState, currentState) =>
         pastState.spec === currentState.spec,
     },
   ),
 );
+
+// Derived here so that edits, undo, redo and save all stay consistent.
+useSpecStore.subscribe((state, previous) => {
+  if (
+    state.yamlDocument === previous.yamlDocument &&
+    state.savedContent === previous.savedContent
+  ) {
+    return;
+  }
+  const isDirty =
+    state.yamlDocument !== null &&
+    stringifyYaml(state.yamlDocument) !== state.savedContent;
+  if (isDirty !== state.isDirty) {
+    useSpecStore.setState({ isDirty });
+  }
+});
 
 export const useTemporalStore = <T>(
   selector: (state: TemporalState<UndoState>) => T,

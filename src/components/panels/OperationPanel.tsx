@@ -10,6 +10,10 @@ import { usePromptDialog } from "../shared/PromptDialog";
 import SchemaEditor from "../schema/SchemaEditor";
 import type { SchemaObject } from "../schema/PropertyList";
 import type { oas31 } from "openapi3-ts";
+import {
+  addOperationParameterAction,
+  removeParameterAction,
+} from "../../store/actions/tree-actions";
 
 interface OperationPanelProps {
   pathKey: string;
@@ -29,6 +33,7 @@ const METHOD_BG_COLORS: Record<string, string> = {
 };
 
 type ParameterObject = {
+  $ref?: string;
   name?: string;
   in?: string;
   required?: boolean;
@@ -61,10 +66,7 @@ function getOperation(
 
 function getParameters(op: oas31.OperationObject): ParameterObject[] {
   if (!Array.isArray(op.parameters)) return [];
-  return op.parameters.map((p) => {
-    if ("$ref" in p) return {};
-    return p as ParameterObject;
-  });
+  return op.parameters as ParameterObject[];
 }
 
 function getResponses(op: oas31.OperationObject): ResponseEntry[] {
@@ -169,27 +171,12 @@ function OperationPanelInner({
     if (!spec) return;
     const op = getOperation(spec, pathKey, method);
     if (!op) return;
-    const params = getParameters(op);
-    const index = params.length;
-    updateField([...basePath, "parameters", index.toString()], {
-      name: "",
-      in: "query",
-    });
-  }, [spec, updateField, basePath, pathKey, method]);
+    addOperationParameterAction(basePath, getParameters(op).length);
+  }, [spec, basePath, pathKey, method]);
 
   const handleRemoveParameter = useCallback(
-    (index: number) => {
-      if (!spec) return;
-      const op = getOperation(spec, pathKey, method);
-      if (!op) return;
-      const params = getParameters(op);
-      const newParams = params.filter((_, i) => i !== index);
-      updateField(
-        [...basePath, "parameters"],
-        newParams.length > 0 ? newParams : undefined,
-      );
-    },
-    [spec, updateField, basePath, pathKey, method],
+    (index: number) => removeParameterAction(basePath, index),
+    [basePath],
   );
 
   const handleParamFieldChange = useCallback(
@@ -381,7 +368,12 @@ function OperationPanelInner({
             onRemove={handleRemoveParameter}
             addLabel="Add parameter"
             emptyLabel="No parameters"
-            renderItem={(param, index) => (
+            renderItem={(param, index) => param.$ref ? (
+              // Form fields would add siblings to the $ref, which are ignored by OpenAPI.
+              <p className="font-mono text-sm text-gray-700 dark:text-gray-300">
+                $ref: {param.$ref}
+              </p>
+            ) : (
               <div className="space-y-3">
                 <div className="flex gap-3">
                   <FormField

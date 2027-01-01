@@ -15,7 +15,8 @@ interface SpecStore {
   spec: OpenAPIObject;              // Parsed OpenAPI object
   yamlDocument: Document | null;    // eemeli/yaml Document AST
   filePath: string | null;          // Current file path
-  isDirty: boolean;                 // Unsaved changes flag
+  savedContent: string | null;      // Content on disk, null if never saved
+  isDirty: boolean;                 // Document differs from savedContent
   
   // Navigation
   selectedPath: string | null;      // Currently selected tree node path
@@ -48,7 +49,6 @@ export const useSpecStore = create<SpecStore>()(
       partialize: (state): UndoState => ({
         spec: state.spec,
         yamlDocument: state.yamlDocument,
-        isDirty: state.isDirty,
       }),
       
       // Only create undo state when spec actually changes
@@ -224,7 +224,7 @@ YAML document updated (comments preserved)
   ↓
 spec-store.spec updated
   ↓
-spec-store.isDirty set to true
+spec-store.isDirty recomputed against savedContent
   ↓
 Zundo creates undo state
   ↓
@@ -243,7 +243,8 @@ User presses Ctrl+Z
 Zundo restores previous state:
   - spec (OpenAPI object)
   - yamlDocument (Document AST)
-  - isDirty flag
+  ↓
+isDirty recomputed against savedContent
   ↓
 Tree rebuilds from restored spec
   ↓
@@ -272,14 +273,16 @@ Zundo's `partialize` option limits what gets tracked in undo history:
 partialize: (state) => ({
   spec: state.spec,
   yamlDocument: state.yamlDocument,
-  isDirty: state.isDirty,
 })
 ```
 
 **Excluded from undo:**
 - `selectedPath`: Users expect selection to stay on current node after undo
 - `validationResult`: Validation re-runs automatically after undo
-- `filePath`: File path shouldn't change during undo
+- `filePath`, `savedContent`: describe the file on disk, which undo doesn't change
+- `isDirty`: derived from the document and `savedContent`
+
+Opening or creating a spec clears the history.
 
 ### Why Equality Check?
 

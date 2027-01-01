@@ -6,13 +6,15 @@ export interface SpecState {
   spec: oas31.OpenAPIObject | null;
   yamlDocument: Document | null;
   filePath: string | null;
+  /** Content of the file on disk; null when the spec has never been saved. */
+  savedContent: string | null;
   isDirty: boolean;
   selectedPath: string[] | null;
   validation: ValidationResult;
 }
 
 export interface SpecActions {
-  openFile: (path: string, content: string) => Promise<void>;
+  openFile: (path: string | null, content: string) => Promise<void>;
   newSpec: () => void;
   save: () => string | null;
   getYamlString: () => string | null;
@@ -21,7 +23,7 @@ export interface SpecActions {
   removeElement: (path: string[]) => void;
   setSelectedPath: (path: string[] | null) => void;
   setValidation: (result: ValidationResult) => void;
-  markClean: () => void;
+  markSaved: (path: string, content: string) => void;
   reset: () => void;
 }
 
