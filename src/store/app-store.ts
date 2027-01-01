@@ -6,7 +6,14 @@ export interface RecentFile {
   openedAt: number;
 }
 
+interface Confirmation {
+  title: string;
+  message: string;
+  confirmLabel: string;
+}
+
 interface AppState {
+  confirmation: (Confirmation & { resolve: (confirmed: boolean) => void }) | null;
   sidebarWidth: number;
   sidebarCollapsed: boolean;
   recentFiles: RecentFile[];
@@ -15,6 +22,8 @@ interface AppState {
 }
 
 interface AppActions {
+  confirm: (confirmation: Confirmation) => Promise<boolean>;
+  answerConfirmation: (confirmed: boolean) => void;
   setSidebarWidth: (width: number) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   addRecentFile: (path: string) => void;
@@ -49,7 +58,22 @@ function extractFileName(filePath: string): string {
   return segments[segments.length - 1] || filePath;
 }
 
-export const useAppStore = create<AppStore>()((set) => ({
+export const useAppStore = create<AppStore>()((set, get) => ({
+  confirmation: null,
+
+  confirm: (confirmation) => {
+    // A newer question replaces an unanswered one, which counts as cancelled.
+    get().confirmation?.resolve(false);
+    return new Promise((resolve) => {
+      set({ confirmation: { ...confirmation, resolve } });
+    });
+  },
+
+  answerConfirmation: (confirmed) => {
+    get().confirmation?.resolve(confirmed);
+    set({ confirmation: null });
+  },
+
   sidebarWidth: getStoredSidebarWidth(),
   sidebarCollapsed: false,
   recentFiles: [],

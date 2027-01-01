@@ -18,7 +18,6 @@ import {
 vi.mock("@tauri-apps/plugin-dialog", () => ({
   open: vi.fn(),
   save: vi.fn(),
-  confirm: vi.fn(async () => true),
 }));
 vi.mock("@tauri-apps/plugin-fs", () => ({
   readTextFile: vi.fn(),
@@ -52,6 +51,9 @@ async function openAt(path: string, name: string): Promise<void> {
 describe("file actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // A cancelled open leaves its one-off results queued.
+    vi.mocked(open).mockReset();
+    vi.mocked(readTextFile).mockReset();
     state().reset();
     useSpecStore.temporal.getState().clear();
     useAppStore.getState().setError(null);
@@ -78,6 +80,18 @@ describe("file actions", () => {
     expect(title()).toBe("Pet Store API");
     expect(state().filePath).toBeNull();
     expect(state().isDirty).toBe(false);
+  });
+
+  it.each([
+    [false, "edited"],
+    [true, "B"],
+  ])("replaces unsaved changes only when confirmed (%s)", async (answer, expected) => {
+    await openAt("/a.yaml", "A");
+    edit("edited");
+    const opening = openAt("/b.yaml", "B");
+    useAppStore.getState().answerConfirmation(answer);
+    await opening;
+    expect(title()).toBe(expected);
   });
 
   it("is dirty when undo or redo leaves content different from disk", async () => {

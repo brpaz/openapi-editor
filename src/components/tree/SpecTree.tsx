@@ -6,6 +6,7 @@ import { HTTP_METHODS } from "../../types/tree";
 import type { HttpMethod } from "../../types/tree";
 import TreeNodeComponent from "./TreeNode";
 import TreeSearch from "./TreeSearch";
+import { useAppStore } from "../../store/app-store";
 import { usePromptDialog } from "../shared/PromptDialog";
 import {
   addPathAction,
@@ -123,10 +124,12 @@ export default function SpecTree() {
     }
   }, [prompt]);
 
-  const handleDelete = useCallback((node: TreeNode) => {
-    const confirmed = window.confirm(
-      `Delete "${node.label}"?`,
-    );
+  const handleDelete = useCallback(async (node: TreeNode) => {
+    const confirmed = await useAppStore.getState().confirm({
+      title: "Delete",
+      message: `Delete "${node.label}"?`,
+      confirmLabel: "Delete",
+    });
     if (confirmed) {
       deleteNodeAction(node.path);
     }

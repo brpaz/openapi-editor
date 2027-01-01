@@ -10,6 +10,7 @@ import StatusBar from "./StatusBar";
 import WelcomePanel from "../panels/WelcomePanel";
 import PanelRouter from "../panels/PanelRouter";
 import LoadingOverlay from "./LoadingOverlay";
+import ConfirmDialog from "../shared/ConfirmDialog";
 
 export default function AppShell() {
   useWindowTitle();
@@ -35,6 +36,7 @@ export default function AppShell() {
   return (
     <div className="flex h-screen flex-col bg-white dark:bg-gray-900">
       <LoadingOverlay />
+      <ConfirmDialog />
       <Toolbar />
       <ErrorBanner />
       <div className="flex-1 overflow-hidden">

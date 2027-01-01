@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { confirm } from "@tauri-apps/plugin-dialog";
+import { useAppStore } from "../store/app-store";
 import { useSpecStore } from "../store/spec-store";
 
 const UNSAVED_MESSAGE =
-  "You have unsaved changes. Are you sure you want to close?";
+  "You have unsaved changes. Discard them?";
 
 export function useCloseHandler(): void {
   useEffect(() => {
@@ -15,11 +15,10 @@ export function useCloseHandler(): void {
         const isDirty = useSpecStore.getState().isDirty;
         if (!isDirty) return;
 
-        const confirmed = await confirm(UNSAVED_MESSAGE, {
+        const confirmed = await useAppStore.getState().confirm({
           title: "Unsaved Changes",
-          kind: "warning",
-          okLabel: "Discard & Close",
-          cancelLabel: "Cancel",
+          message: UNSAVED_MESSAGE,
+          confirmLabel: "Discard & Close",
         });
 
         if (!confirmed) {
@@ -41,10 +40,9 @@ export async function confirmUnsavedChanges(): Promise<boolean> {
   const isDirty = useSpecStore.getState().isDirty;
   if (!isDirty) return true;
 
-  return confirm(UNSAVED_MESSAGE, {
+  return useAppStore.getState().confirm({
     title: "Unsaved Changes",
-    kind: "warning",
-    okLabel: "Discard Changes",
-    cancelLabel: "Cancel",
+    message: UNSAVED_MESSAGE,
+    confirmLabel: "Discard Changes",
   });
 }
