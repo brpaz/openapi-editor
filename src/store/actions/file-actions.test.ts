@@ -9,6 +9,7 @@ import {
   saveFileAction,
   saveAsAction,
   newSpecAction,
+  openDemoAction,
   pasteFromClipboardAction,
   undoAction,
   redoAction,
@@ -68,6 +69,15 @@ describe("file actions", () => {
     await newSpecAction();
     undoAction();
     expect(title()).toBe("My API");
+  });
+
+  it("loads the demo as an untitled spec with no changes to lose", async () => {
+    await openAt("/a.yaml", "A");
+    await openDemoAction();
+    undoAction();
+    expect(title()).toBe("Pet Store API");
+    expect(state().filePath).toBeNull();
+    expect(state().isDirty).toBe(false);
   });
 
   it("is dirty when undo or redo leaves content different from disk", async () => {

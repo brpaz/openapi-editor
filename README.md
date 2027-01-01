@@ -27,6 +27,7 @@
 - Full undo/redo
 - Dark mode with system theme detection
 - Create new specs from scratch
+- Demo Pet Store spec to try the editor
 - Recent files list
 - Keyboard shortcuts (Ctrl+S, Ctrl+O, Ctrl+N, Ctrl+Z, etc.)
 

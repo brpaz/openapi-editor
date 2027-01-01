@@ -8,6 +8,7 @@ import {
   saveFileAction,
   saveAsAction,
   newSpecAction,
+  openDemoAction,
   copyToClipboardAction,
   pasteFromClipboardAction,
   undoAction,
@@ -145,6 +146,7 @@ export default function Toolbar() {
   const fileItems: MenuEntry[] = [
     { label: "New", shortcut: "Ctrl+N", action: () => void newSpecAction() },
     { label: "Open", shortcut: "Ctrl+O", action: () => void openFileAction() },
+    { label: "Open Demo Spec", action: () => void openDemoAction() },
     { separator: true },
     { label: "Save", shortcut: "Ctrl+S", action: () => void saveFileAction(), disabled: !hasSpec },
     { label: "Save As", shortcut: "Ctrl+Shift+S", action: () => void saveAsAction(), disabled: !hasSpec },

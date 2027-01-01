@@ -6,6 +6,7 @@ import { useAppStore } from "../app-store";
 import { saveRecentFiles, type RecentFileEntry } from "../../lib/recent-files";
 import { YAML_EXTENSIONS } from "../../types/editor";
 import { confirmUnsavedChanges } from "../../hooks/useCloseHandler";
+import demoSpec from "../../../example-spec.yaml?raw";
 
 export async function openFileAction(): Promise<void> {
   const canProceed = await confirmUnsavedChanges();
@@ -97,6 +98,12 @@ export async function newSpecAction(): Promise<void> {
   const canProceed = await confirmUnsavedChanges();
   if (!canProceed) return;
   useSpecStore.getState().newSpec();
+}
+
+export async function openDemoAction(): Promise<void> {
+  const canProceed = await confirmUnsavedChanges();
+  if (!canProceed) return;
+  useSpecStore.getState().newSpec(demoSpec);
 }
 
 export async function copyToClipboardAction(): Promise<void> {

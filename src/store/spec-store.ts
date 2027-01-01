@@ -67,8 +67,8 @@ export const useSpecStore = create<SpecStore>()(
         useSpecStore.temporal.getState().clear();
       },
 
-      newSpec: () => {
-        const outcome = parseYaml(SPEC_TEMPLATE);
+      newSpec: (content = SPEC_TEMPLATE) => {
+        const outcome = parseYaml(content);
         if (!outcome.ok) {
           throw new Error(`Invalid spec template: ${outcome.error}`);
         }

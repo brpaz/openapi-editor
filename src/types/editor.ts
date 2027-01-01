@@ -15,7 +15,8 @@ export interface SpecState {
 
 export interface SpecActions {
   openFile: (path: string | null, content: string) => Promise<void>;
-  newSpec: () => void;
+  /** Loads content that has no file, starting from the blank template by default. */
+  newSpec: (content?: string) => void;
   save: () => string | null;
   getYamlString: () => string | null;
   updateField: (path: string[], value: unknown) => void;
