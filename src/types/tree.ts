@@ -40,6 +40,7 @@ export interface TreeNode {
   hasErrors: boolean;
   /** Only present on operation nodes */
   method?: HttpMethod;
+  summary?: string;
 }
 
 export const METHOD_COLORS: Record<HttpMethod, string> = {

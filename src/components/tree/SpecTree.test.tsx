@@ -60,3 +60,19 @@ describe("SpecTree context menu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 });
+
+describe("SpecTree section headers", () => {
+  afterEach(cleanup);
+
+  it("toggles the section and selects it on click", async () => {
+    await useSpecStore.getState().openFile("/a.yaml", YAML);
+    render(<SpecTree />);
+
+    fireEvent.click(screen.getByText("Paths"));
+    expect(screen.queryByText("/users")).toBeNull();
+    expect(useSpecStore.getState().selectedPath).toEqual(["paths"]);
+
+    fireEvent.click(screen.getByText("Paths"));
+    expect(screen.getByText("/users")).toBeDefined();
+  });
+});

@@ -34,7 +34,7 @@ export default function TreeSearch({ value, onChange }: TreeSearchProps) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search..."
-        className="w-full rounded border border-gray-300 bg-white px-2 py-1 pr-6 text-sm text-gray-700 placeholder-gray-400 focus:border-blue-400 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:placeholder-gray-500 dark:focus:border-blue-500"
+        className="w-full rounded border border-gray-300 bg-white px-2 py-1.5 pr-6 text-sm text-gray-700 placeholder-gray-400 focus:border-blue-400 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:placeholder-gray-500 dark:focus:border-blue-500"
       />
       {value.length > 0 && (
         <button

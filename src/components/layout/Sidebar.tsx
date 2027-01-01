@@ -11,10 +11,10 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          className="rounded p-1 text-gray-500 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-700"
+          className="flex h-6 w-6 items-center justify-center rounded text-lg text-gray-500 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-700"
           title="Expand sidebar"
         >
-          ▶
+          ›
         </button>
       </div>
     );
@@ -29,10 +29,10 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={() => setCollapsed(true)}
-          className="rounded p-0.5 text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+          className="flex h-6 w-6 items-center justify-center rounded text-lg text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
           title="Collapse sidebar"
         >
-          ◀
+          ‹
         </button>
       </div>
       <SpecTree />
