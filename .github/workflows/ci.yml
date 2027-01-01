@@ -64,5 +64,5 @@ jobs:
       - name: Upload Built Artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: src-tauri/target/release/openapi-editor
-          path: OpenAPI-Editor
+          name: openapi-editor
+          path: src-tauri/target/release/openapi-editor

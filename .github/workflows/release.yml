@@ -237,7 +237,7 @@ jobs:
           cp src-tauri/icons/128x128@2x.png flatpak/icon-256x256.png
           flatpak-builder --force-clean --disable-rofiles-fuse --repo=flatpak/repo flatpak/build flatpak/dev.brunopaz.openapi-editor.yml
           VERSION="${TAG#v}"
-          FLATPAK_FILE="flatpak/OpenAPI.Editor-${VERSION}.flatpakref"
+          FLATPAK_FILE="flatpak/OpenAPI.Editor-${VERSION}.flatpak"
           flatpak build-bundle flatpak/repo "$FLATPAK_FILE" dev.brunopaz.openapi-editor
           echo "flatpak_path=$FLATPAK_FILE" >> $GITHUB_OUTPUT
 
