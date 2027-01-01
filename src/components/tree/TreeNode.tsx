@@ -1,6 +1,11 @@
 import { useState, useCallback } from "react";
 import type { TreeNode as TreeNodeType } from "../../types/tree";
-import { METHOD_COLORS, SECTION_LABELS } from "../../types/tree";
+import {
+  ADD_LABELS,
+  DELETABLE_TYPES,
+  METHOD_COLORS,
+  SECTION_LABELS,
+} from "../../types/tree";
 
 interface TreeNodeProps {
   node: TreeNodeType;
@@ -8,6 +13,7 @@ interface TreeNodeProps {
   onSelect: (path: string[]) => void;
   onAdd?: (node: TreeNodeType) => void;
   onDelete?: (node: TreeNodeType) => void;
+  onContextMenu?: (node: TreeNodeType, e: React.MouseEvent) => void;
   depth?: number;
   searchQuery?: string;
 }
@@ -53,28 +59,6 @@ function getNodeIcon(type: TreeNodeType["type"]): string {
   }
 }
 
-const ADDABLE_TYPES = new Set([
-  "paths",
-  "schemas",
-  "responses",
-  "parameters",
-  "requestBodies",
-  "servers",
-  "tags",
-  "path",
-]);
-
-const DELETABLE_TYPES = new Set([
-  "path",
-  "operation",
-  "schema",
-  "response",
-  "parameter",
-  "requestBody",
-  "server",
-  "tag",
-]);
-
 function HighlightedLabel({
   text,
   query,
@@ -111,6 +95,7 @@ export default function TreeNodeComponent({
   onSelect,
   onAdd,
   onDelete,
+  onContextMenu,
   depth = 0,
   searchQuery,
 }: TreeNodeProps) {
@@ -118,7 +103,7 @@ export default function TreeNodeComponent({
   const [hovered, setHovered] = useState(false);
   const hasChildren = node.children.length > 0;
   const isSelected = pathsEqual(selectedPath, node.path);
-  const canAdd = ADDABLE_TYPES.has(node.type);
+  const canAdd = node.type in ADD_LABELS;
   const canDelete = DELETABLE_TYPES.has(node.type);
   const handleToggle = useCallback(
     (e: React.MouseEvent) => {
@@ -161,6 +146,7 @@ export default function TreeNodeComponent({
       <button
         type="button"
         onClick={handleSelect}
+        onContextMenu={(e) => onContextMenu?.(node, e)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         className={`group flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-sm transition-colors ${
@@ -246,6 +232,7 @@ export default function TreeNodeComponent({
               onSelect={onSelect}
               onAdd={onAdd}
               onDelete={onDelete}
+              onContextMenu={onContextMenu}
               depth={depth + 1}
               searchQuery={searchQuery}
             />

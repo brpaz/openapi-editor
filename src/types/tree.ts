@@ -64,3 +64,26 @@ export const SECTION_LABELS: Partial<Record<TreeNodeType, string>> = {
   parameters: "Parameters",
   requestBodies: "Request Bodies",
 };
+
+/** Node types that accept a new child, with the name of that action. */
+export const ADD_LABELS: Partial<Record<TreeNodeType, string>> = {
+  servers: "Add server",
+  tags: "Add tag",
+  paths: "Add path",
+  path: "Add operation",
+  schemas: "Add schema",
+  responses: "Add response",
+  parameters: "Add parameter",
+  requestBodies: "Add request body",
+};
+
+export const DELETABLE_TYPES: ReadonlySet<TreeNodeType> = new Set([
+  "path",
+  "operation",
+  "schema",
+  "response",
+  "parameter",
+  "requestBody",
+  "server",
+  "tag",
+]);
