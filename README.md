@@ -1,113 +1,100 @@
 <div align="center">
-  <img src="src-tauri/icons/icon.png" alt="OpenAPI Editor" width="128" height="128">
-  
-  # OpenAPI Editor
-  
-  A cross-platform desktop application for visually editing OpenAPI 3.1 specifications. Edit your API specs using form-based panels instead of writing raw YAML.
-  
-  Built with [Tauri 2](https://v2.tauri.app/), React 19, and Tailwind CSS v4.
 
-  [![CI](https://img.shields.io/github/actions/workflow/status/brpaz/openapi-editor/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/brpaz/openapi-editor/actions/workflows/ci.yml)
-  [![Release](https://img.shields.io/github/v/release/brpaz/openapi-editor?style=for-the-badge)](https://github.com/brpaz/openapi-editor/releases/latest)
-  [![License](https://img.shields.io/github/license/brpaz/openapi-editor?style=for-the-badge)](LICENSE.md)
-  [![Built with Claude](https://img.shields.io/badge/Built_with-Claude-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.com/claude-code)
+<img src="src-tauri/icons/icon.png" alt="Logo" width="128">
+
+# OpenAPI Editor
+
+[![CI](https://img.shields.io/github/actions/workflow/status/brpaz/openapi-editor/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/brpaz/openapi-editor/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/brpaz/openapi-editor?style=for-the-badge)](https://github.com/brpaz/openapi-editor/releases/latest)
+[![License](https://img.shields.io/github/license/brpaz/openapi-editor?style=for-the-badge)](LICENSE.md)
+[![Built with Claude](https://img.shields.io/badge/Built_with-Claude-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.com/claude-code)
+
 </div>
+
+> A desktop app to edit OpenAPI 3.1 specifications with forms instead of raw YAML.
 
 > [!WARNING]
 > This software was vibe coded in a weekend with Opus 4.6 to solve a personal itch. Use at your own risk.
 
-## Screenshot
+<p align="center">
+  <img src="docs/assets/screenshot.png" alt="Screenshot" width="100%">
+</p>
+
+## 🚀 Getting started
+
+Download the package for your system from the [latest release](https://github.com/brpaz/openapi-editor/releases/latest):
+
+```bash
+# Flatpak (needs the Flathub remote for the GNOME runtime)
+flatpak install --user ./OpenAPI.Editor-*.flatpak
+flatpak run dev.brunopaz.openapi-editor
+
+# Debian and Ubuntu
+sudo apt install ./OpenAPI.Editor_*_amd64.deb
+
+# Fedora
+sudo dnf install ./OpenAPI.Editor-*.x86_64.rpm
+
+# Any Linux distribution
+chmod +x OpenAPI.Editor_*_amd64.AppImage
+./OpenAPI.Editor_*_amd64.AppImage
+```
+
+On macOS use the `.dmg`, and on Windows the `-setup.exe` or `.msi`. The packages are not code signed, so both systems warn on first launch.
+
+### Usage
+
+1. Open a YAML file, create a new spec, or pick **Try Demo** to explore a sample Pet Store API.
+2. Select an item in the tree to edit it. Right-click it to add or delete items.
+3. Save. Comments in your YAML are preserved.
+
+Only OpenAPI 3.1 is supported.
+
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl+N` | New spec |
+| `Ctrl+O` | Open file |
+| `Ctrl+S` / `Ctrl+Shift+S` | Save / Save as |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / Redo |
+| `Ctrl+F` | Search the tree |
+
+## ✨ Features
+
+- Form-based editing of paths, operations, schemas, responses, parameters and request bodies
+- Tree navigation with search
+- Validation as you type
+- YAML editing that preserves comments
+- Markdown preview for descriptions
+- Copy to and paste from the clipboard
+- Undo and redo
+- Light and dark mode
+- Recent files
+
+## 🤝 Contributing
+
+All contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 🫶 Support
+
+If this project is useful to you, you can help by:
+
+- Giving it a ⭐ on GitHub
+- [Reporting bugs and suggesting features](https://github.com/brpaz/openapi-editor/issues)
+- [Contributing a pull request](CONTRIBUTING.md)
+- Sponsoring its development
 
 <div align="center">
-  <img src="docs/assets/screenshot.png" alt="OpenAPI Editor Screenshot" width="100%">
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-db61a2?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brpaz)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy_Me_A_Coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/Z1Bu6asGV)
+
 </div>
 
-## Features
+## 📃 License
 
-- Form-based editing for all OpenAPI 3.1 elements (paths, operations, schemas, responses, parameters, request bodies)
-- Tree sidebar navigation with search and filtering
-- YAML file I/O with comment preservation
-- Clipboard paste and copy support
-- Real-time inline validation
-- Full undo/redo
-- Dark mode with system theme detection
-- Create new specs from scratch
-- Demo Pet Store spec to try the editor
-- Recent files list
-- Keyboard shortcuts (Ctrl+S, Ctrl+O, Ctrl+N, Ctrl+Z, etc.)
+This project is licensed under the MIT license - see the [LICENSE](LICENSE.md) file for details.
 
-## Prerequisites
+## 📩 Contact
 
-- [Devenv](https://devenv.sh/) (recommended) or manually install:
-  - Node.js 24+
-  - [pnpm](https://pnpm.io/)
-  - Rust stable
-  - [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/)
-- [Task](https://taskfile.dev/) (optional, for development commands)
-
-## Getting Started
-
-```bash
-# Enter the dev environment (required for pkg-config and system libraries)
-devenv shell
-
-# Install dependencies
-task install
-# or: pnpm install --frozen-lockfile
-
-# Start development server
-task dev
-# or: pnpm run tauri dev
-```
-
-**Important**: Always run `devenv shell` before any build commands. This sets up `PKG_CONFIG_PATH` and other environment variables needed for Tauri's WebKit2GTK dependencies.
-
-## Development Tasks
-
-Run `task --list` to see all available tasks. Key ones:
-
-| Task | Description |
-|------|-------------|
-| `task dev` | Start Tauri dev server with hot reload |
-| `task dev:web` | Start Vite dev server only (no Tauri window) |
-| `task check` | Run lint + type-check + tests |
-| `task lint` | Run ESLint |
-| `task typecheck` | Run TypeScript type checking |
-| `task test` | Run tests once |
-| `task test:watch` | Run tests in watch mode |
-| `task build` | Build for current platform |
-| `task build:flatpak` | Build Flatpak bundle |
-| `task icons` | Regenerate app icons from SVG |
-| `task clean` | Remove build artifacts |
-
-## Building
-
-```bash
-# Production build for current platform
-task build
-
-# Debug build
-task build:debug
-```
-
-Build artifacts are output to `src-tauri/target/release/bundle/`.
-
-## Documentation
-
-See the [docs/](docs/) folder for detailed documentation.
-
-
-## Built with
-
-- **Desktop Runtime:** Tauri 2
-- **Web Framework:** React 19 + TypeScript
-- **Styling:** Tailwind CSS v4
-- **State management:** Zustand 5 + Zundo (undo/redo)
-- **YAML Parsing:** eemeli/yaml (comment-preserving)
-- **Validation:** @apidevtools/swagger-parser
-- **OpenAPI types:** openapi3-ts
-
-
-## License
-
-This project is licensed under the MIT License. Check [LICENSE.md](LICENSE) for details.
+- **Issues:** [GitHub Issues](https://github.com/brpaz/openapi-editor/issues)
+- **Source:** [https://github.com/brpaz/openapi-editor](https://github.com/brpaz/openapi-editor)
