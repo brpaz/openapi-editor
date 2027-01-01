@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { useSpecStore } from "./spec-store";
+import { validateSpecDebounced } from "../lib/validator";
 
 vi.mock("../lib/validator", () => ({
   validateSpecDebounced: vi.fn(),
@@ -151,6 +152,32 @@ describe("spec-store", () => {
       getState().setSelectedPath(["info"]);
       getState().setSelectedPath(null);
       expect(getState().selectedPath).toBeNull();
+    });
+  });
+
+  describe("editing values set earlier", () => {
+    it("can edit inside an object that a previous edit added", () => {
+      getState().newSpec();
+      getState().addElement(["paths"], "/users", { get: { responses: {} } });
+      getState().updateField(["paths", "/users", "get", "summary"], "List");
+      expect(getState().getYamlString()).toContain("summary: List");
+    });
+
+    it("removes the key when a field is cleared", () => {
+      getState().newSpec();
+      getState().updateField(["info", "description"], "text");
+      getState().updateField(["info", "description"], undefined);
+      expect(getState().getYamlString()).not.toContain("description");
+    });
+  });
+
+  describe("validation", () => {
+    it("validates the restored document after undo", () => {
+      getState().newSpec();
+      getState().updateField(["info", "title"], "Changed");
+      vi.mocked(validateSpecDebounced).mockClear();
+      useSpecStore.temporal.getState().undo();
+      expect(validateSpecDebounced).toHaveBeenCalledOnce();
     });
   });
 

@@ -15,15 +15,6 @@ import {
 import { validateSpecDebounced } from "../lib/validator";
 import { SPEC_TEMPLATE } from "../lib/spec-template";
 
-/** Clone a YAML Document by re-parsing its string output (preserves AST structure). */
-function cloneDocument(doc: Document): Document {
-  const result = parseYaml(doc.toString());
-  if (!result.ok) {
-    throw new Error(`Failed to clone YAML document: ${result.error}`);
-  }
-  return result.result.document;
-}
-
 const emptyValidation: ValidationResult = {
   errors: [],
   counts: { error: 0, warning: 0, info: 0 },
@@ -43,15 +34,6 @@ type UndoState = {
   spec: oas31.OpenAPIObject | null;
   yamlDocument: Document | null;
 };
-
-function triggerValidation(
-  doc: Document | null,
-  setValidation: (result: ValidationResult) => void,
-): void {
-  if (!doc) return;
-  const yaml = stringifyYaml(doc);
-  validateSpecDebounced(yaml, setValidation);
-}
 
 export const useSpecStore = create<SpecStore>()(
   temporal(
@@ -83,8 +65,6 @@ export const useSpecStore = create<SpecStore>()(
         });
         // History must not cross documents: undo would put one file's content under another's path.
         useSpecStore.temporal.getState().clear();
-
-        triggerValidation(outcome.result.document, get().setValidation);
       },
 
       newSpec: () => {
@@ -102,8 +82,6 @@ export const useSpecStore = create<SpecStore>()(
           validation: emptyValidation,
         });
         useSpecStore.temporal.getState().clear();
-
-        triggerValidation(outcome.result.document, get().setValidation);
       },
 
       save: () => {
@@ -122,7 +100,7 @@ export const useSpecStore = create<SpecStore>()(
         const { spec, yamlDocument } = get();
         if (!spec || !yamlDocument) return;
 
-        const newDoc = cloneDocument(yamlDocument);
+        const newDoc = yamlDocument.clone();
         applyEdit(newDoc, path, value);
         const newSpec = documentToSpec(newDoc);
 
@@ -130,15 +108,13 @@ export const useSpecStore = create<SpecStore>()(
           spec: newSpec,
           yamlDocument: newDoc,
         });
-
-        triggerValidation(newDoc, get().setValidation);
       },
 
       addElement: (path: string[], key: string, value: unknown) => {
         const { spec, yamlDocument } = get();
         if (!spec || !yamlDocument) return;
 
-        const newDoc = cloneDocument(yamlDocument);
+        const newDoc = yamlDocument.clone();
         addToMap(newDoc, path, key, value);
         const newSpec = documentToSpec(newDoc);
 
@@ -146,15 +122,13 @@ export const useSpecStore = create<SpecStore>()(
           spec: newSpec,
           yamlDocument: newDoc,
         });
-
-        triggerValidation(newDoc, get().setValidation);
       },
 
       removeElement: (path: string[]) => {
         const { spec, yamlDocument } = get();
         if (!spec || !yamlDocument) return;
 
-        const newDoc = cloneDocument(yamlDocument);
+        const newDoc = yamlDocument.clone();
         const deleted = deleteAtPath(newDoc, path);
         if (!deleted) return;
 
@@ -164,8 +138,6 @@ export const useSpecStore = create<SpecStore>()(
           spec: newSpec,
           yamlDocument: newDoc,
         });
-
-        triggerValidation(newDoc, get().setValidation);
       },
 
       setSelectedPath: (path: string[] | null) => {
@@ -197,17 +169,16 @@ export const useSpecStore = create<SpecStore>()(
 
 // Derived here so that edits, undo, redo and save all stay consistent.
 useSpecStore.subscribe((state, previous) => {
-  if (
-    state.yamlDocument === previous.yamlDocument &&
-    state.savedContent === previous.savedContent
-  ) {
-    return;
-  }
-  const isDirty =
-    state.yamlDocument !== null &&
-    stringifyYaml(state.yamlDocument) !== state.savedContent;
+  const documentChanged = state.yamlDocument !== previous.yamlDocument;
+  if (!documentChanged && state.savedContent === previous.savedContent) return;
+
+  const yaml = state.yamlDocument && stringifyYaml(state.yamlDocument);
+  const isDirty = yaml !== null && yaml !== state.savedContent;
   if (isDirty !== state.isDirty) {
     useSpecStore.setState({ isDirty });
+  }
+  if (documentChanged && yaml !== null) {
+    validateSpecDebounced(yaml, state.setValidation);
   }
 });
 
