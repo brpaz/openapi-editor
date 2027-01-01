@@ -36,6 +36,7 @@
     harfbuzz
     pango
     mesa
+    xz
   ];
 
   env = {
@@ -74,6 +75,7 @@
         mesa
         libglvnd
         vulkan-loader
+        xz
       ]))
     ]}"
     export GIO_MODULE_PATH="${pkgs.glib-networking}/lib/gio/modules"
