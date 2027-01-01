@@ -1,4 +1,5 @@
 import { isSeq } from "yaml";
+import { useAppStore } from "../app-store";
 import { useSpecStore } from "../spec-store";
 import type { HttpMethod } from "../../types/tree";
 
@@ -130,6 +131,18 @@ export function deleteNodeAction(path: string[]): void {
   ) {
     store.setSelectedPath(null);
   }
+}
+
+export async function confirmDeleteAction(
+  path: string[],
+  label: string,
+): Promise<void> {
+  const confirmed = await useAppStore.getState().confirm({
+    title: "Delete",
+    message: `Delete "${label}"?`,
+    confirmLabel: "Delete",
+  });
+  if (confirmed) deleteNodeAction(path);
 }
 
 function ensureComponents(): void {

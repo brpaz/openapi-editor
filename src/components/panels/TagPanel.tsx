@@ -1,8 +1,8 @@
 import { memo, useCallback } from "react";
 import { useSpecStore } from "../../store/spec-store";
 import { useFieldErrors } from "../../hooks/useValidation";
+import ListPage from "../shared/ListPage";
 import FormField from "../shared/FormField";
-import ArrayEditor from "../shared/ArrayEditor";
 import { usePromptDialog } from "../shared/PromptDialog";
 import type { oas31 } from "openapi3-ts";
 
@@ -101,7 +101,6 @@ export default memo(TagPanelInner);
 export function TagsListPanel() {
   const spec = useSpecStore((s) => s.spec);
   const updateField = useSpecStore((s) => s.updateField);
-  const removeElement = useSpecStore((s) => s.removeElement);
   const setSelectedPath = useSpecStore((s) => s.setSelectedPath);
   const [prompt, promptDialog] = usePromptDialog();
 
@@ -115,40 +114,24 @@ export function TagsListPanel() {
     setSelectedPath(["tags", index.toString()]);
   }, [spec, updateField, setSelectedPath, prompt]);
 
-  const handleRemove = useCallback(
-    (index: number) => {
-      removeElement(["tags", index.toString()]);
-    },
-    [removeElement],
-  );
-
   if (!spec) return null;
 
   const tags = getTags(spec);
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto p-6">
-      <h2 className="mb-6 text-lg font-semibold text-gray-900 dark:text-gray-100">
-        Tags
-      </h2>
-
-      <ArrayEditor
-        items={tags}
-        onAdd={handleAdd}
-        onRemove={handleRemove}
+    <>
+      <ListPage
+        title="Tags"
         addLabel="Add tag"
         emptyLabel="No tags defined"
-        renderItem={(tag, i) => (
-          <button
-            type="button"
-            onClick={() => setSelectedPath(["tags", i.toString()])}
-            className="w-full text-left text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-          >
-            {tag.name || "(unnamed)"}
-          </button>
-        )}
+        onAdd={handleAdd}
+        items={tags.map((tag, i) => ({
+          path: ["tags", i.toString()],
+          label: tag.name || "(unnamed)",
+          detail: tag.description,
+        }))}
       />
       {promptDialog}
-    </div>
+    </>
   );
 }

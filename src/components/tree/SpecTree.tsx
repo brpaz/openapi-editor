@@ -7,7 +7,6 @@ import type { HttpMethod } from "../../types/tree";
 import TreeNodeComponent from "./TreeNode";
 import TreeSearch from "./TreeSearch";
 import TreeContextMenu from "./TreeContextMenu";
-import { useAppStore } from "../../store/app-store";
 import { usePromptDialog } from "../shared/PromptDialog";
 import {
   addPathAction,
@@ -18,7 +17,7 @@ import {
   addRequestBodyAction,
   addServerAction,
   addTagAction,
-  deleteNodeAction,
+  confirmDeleteAction,
 } from "../../store/actions/tree-actions";
 
 function filterTree(nodes: TreeNode[], query: string): TreeNode[] {
@@ -127,15 +126,8 @@ export default function SpecTree() {
     }
   }, [prompt]);
 
-  const handleDelete = useCallback(async (node: TreeNode) => {
-    const confirmed = await useAppStore.getState().confirm({
-      title: "Delete",
-      message: `Delete "${node.label}"?`,
-      confirmLabel: "Delete",
-    });
-    if (confirmed) {
-      deleteNodeAction(node.path);
-    }
+  const handleDelete = useCallback((node: TreeNode) => {
+    void confirmDeleteAction(node.path, node.label);
   }, []);
 
   const handleContextMenu = useCallback((node: TreeNode, e: React.MouseEvent) => {
@@ -151,7 +143,7 @@ export default function SpecTree() {
       items.push({ label: addLabel, action: () => void handleAdd(node) });
     }
     if (DELETABLE_TYPES.has(node.type)) {
-      items.push({ label: "Delete", action: () => void handleDelete(node) });
+      items.push({ label: "Delete", action: () => handleDelete(node) });
     }
     return items;
   }
