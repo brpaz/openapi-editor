@@ -13,6 +13,7 @@ import {
   undoAction,
   redoAction,
 } from "../../store/actions/file-actions";
+import AboutDialog from "./AboutDialog";
 
 interface MenuItemDef {
   label: string;
@@ -110,6 +111,7 @@ export default function Toolbar() {
   const futureStates = useTemporalStore((s) => s.futureStates);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   const hasSpec = spec !== null;
 
@@ -158,6 +160,10 @@ export default function Toolbar() {
     },
   ];
 
+  const helpItems: MenuEntry[] = [
+    { label: "About", action: () => setAboutOpen(true) },
+  ];
+
   return (
     <div
       ref={toolbarRef}
@@ -184,6 +190,14 @@ export default function Toolbar() {
         onToggle={() => toggleMenu("view")}
         onClose={closeMenu}
       />
+      <MenuDropdown
+        label="Help"
+        items={helpItems}
+        isOpen={openMenu === "help"}
+        onToggle={() => toggleMenu("help")}
+        onClose={closeMenu}
+      />
+      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
     </div>
   );
 }

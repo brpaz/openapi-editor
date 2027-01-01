@@ -1,16 +1,30 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { execSync } from "node:child_process";
+import tauriConfig from "./src-tauri/tauri.conf.json" with { type: "json" };
 
-// @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST;
+
+function gitCommit(): string {
+  try {
+    return execSync("git rev-parse --short HEAD").toString().trim();
+  } catch {
+    // Source archives have no git metadata.
+    return "unknown";
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig(async () => ({
   plugins: [react(), tailwindcss()],
 
-  // swagger-parser needs Node's `util`; the npm package of the same name reads this at load.
-  define: { "process.env.NODE_DEBUG": "undefined" },
+  define: {
+    // swagger-parser needs Node's `util`; the npm package of the same name reads this at load.
+    "process.env.NODE_DEBUG": "undefined",
+    __APP_VERSION__: JSON.stringify(tauriConfig.version),
+    __APP_COMMIT__: JSON.stringify(gitCommit()),
+  },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
