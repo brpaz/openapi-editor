@@ -33,7 +33,6 @@ OpenAPI Editor is a desktop application for editing OpenAPI 3.x specifications, 
 │  ├── yaml-engine.ts (comment-preserving YAML)               │
 │  ├── tree-builder.ts (hierarchical navigation)              │
 │  ├── validator.ts (debounced SwaggerParser validation)      │
-│  ├── ref-resolver.ts ($ref resolution)                      │
 │  └── recent-files.ts (file history)                         │
 ├─────────────────────────────────────────────────────────────┤
 │  Tauri Backend (Rust)                                        │
@@ -145,7 +144,6 @@ src/
 │   ├── yaml-engine.ts         # Comment-preserving YAML
 │   ├── tree-builder.ts        # Build tree from spec
 │   ├── validator.ts           # SwaggerParser validation
-│   ├── ref-resolver.ts        # $ref resolution
 │   ├── recent-files.ts        # Recent file persistence
 │   └── spec-template.ts       # Default OpenAPI template
 ├── types/

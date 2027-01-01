@@ -83,7 +83,6 @@ openapi-editor/
 │   │   ├── yaml-engine.ts       # Comment-preserving YAML
 │   │   ├── tree-builder.ts      # Build tree from spec
 │   │   ├── validator.ts         # SwaggerParser validation
-│   │   ├── ref-resolver.ts      # $ref resolution
 │   │   └── recent-files.ts      # Recent file persistence
 │   ├── types/
 │   │   ├── editor.ts            # SpecState, SpecActions
