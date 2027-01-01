@@ -70,8 +70,8 @@ export function buildTree(
     const pathItem = paths[pathKey];
     const operationChildren = HTTP_METHODS.filter(
       (method) => pathItem && method in pathItem,
-    ).map((method) =>
-      makeNode(
+    ).map((method) => ({
+      ...makeNode(
         ["paths", pathKey, method],
         `${method.toUpperCase()} ${pathKey}`,
         "operation",
@@ -79,7 +79,8 @@ export function buildTree(
         errors,
         method,
       ),
-    );
+      summary: pathItem?.[method]?.summary,
+    }));
 
     return makeNode(
       ["paths", pathKey],

@@ -89,7 +89,7 @@ describe("applyEdit", () => {
     const doc = result.result.document;
 
     applyEdit(doc, ["info", "description"], "A test description");
-    expect(getAtPath(doc, ["info", "description"])).toBe("A test description");
+    expect(documentToSpec(doc).info.description).toBe("A test description");
   });
 
   it("sets a deep nested path", () => {
@@ -111,9 +111,7 @@ describe("addToMap", () => {
     const doc = result.result.document;
 
     addToMap(doc, ["paths"], "/users", { get: { summary: "List users" } });
-    const val = getAtPath(doc, ["paths", "/users"]) as Record<string, unknown>;
-    expect(val).toBeDefined();
-    expect((val.get as Record<string, unknown>).summary).toBe("List users");
+    expect(documentToSpec(doc).paths?.["/users"]?.get?.summary).toBe("List users");
   });
 
   it("adds to a nested map", () => {
@@ -122,8 +120,7 @@ describe("addToMap", () => {
     const doc = result.result.document;
 
     addToMap(doc, ["info"], "license", { name: "MIT" });
-    const val = getAtPath(doc, ["info", "license"]) as Record<string, unknown>;
-    expect(val.name).toBe("MIT");
+    expect(documentToSpec(doc).info.license?.name).toBe("MIT");
   });
 });
 

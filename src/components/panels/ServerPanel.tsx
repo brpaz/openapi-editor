@@ -1,8 +1,8 @@
 import { memo, useCallback } from "react";
 import { useSpecStore } from "../../store/spec-store";
 import { useFieldErrors } from "../../hooks/useValidation";
+import ListPage from "../shared/ListPage";
 import FormField from "../shared/FormField";
-import ArrayEditor from "../shared/ArrayEditor";
 import KeyValueEditor from "../shared/KeyValueEditor";
 import type { oas31 } from "openapi3-ts";
 
@@ -102,7 +102,6 @@ export default memo(ServerPanelInner);
 export function ServersListPanel() {
   const spec = useSpecStore((s) => s.spec);
   const updateField = useSpecStore((s) => s.updateField);
-  const removeElement = useSpecStore((s) => s.removeElement);
   const setSelectedPath = useSpecStore((s) => s.setSelectedPath);
 
   const handleAdd = useCallback(() => {
@@ -113,39 +112,24 @@ export function ServersListPanel() {
     setSelectedPath(["servers", index.toString()]);
   }, [spec, updateField, setSelectedPath]);
 
-  const handleRemove = useCallback(
-    (index: number) => {
-      removeElement(["servers", index.toString()]);
-    },
-    [removeElement],
-  );
-
   if (!spec) return null;
 
   const servers = getServers(spec);
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto p-6">
-      <h2 className="mb-6 text-lg font-semibold text-gray-900 dark:text-gray-100">
-        Servers
-      </h2>
-
-      <ArrayEditor
-        items={servers}
-        onAdd={handleAdd}
-        onRemove={handleRemove}
+    <>
+      <ListPage
+        title="Servers"
         addLabel="Add server"
         emptyLabel="No servers defined"
-        renderItem={(server, i) => (
-          <button
-            type="button"
-            onClick={() => setSelectedPath(["servers", i.toString()])}
-            className="w-full text-left text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-          >
-            {server.url || "(no url)"}
-          </button>
-        )}
+        onAdd={handleAdd}
+        monospace
+        items={servers.map((server, i) => ({
+          path: ["servers", i.toString()],
+          label: server.url || "(no url)",
+          detail: server.description,
+        }))}
       />
-    </div>
+    </>
   );
 }

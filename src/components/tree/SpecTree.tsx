@@ -2,10 +2,11 @@ import { useState, useMemo, useCallback } from "react";
 import { useSpecStore } from "../../store/spec-store";
 import { buildTree } from "../../lib/tree-builder";
 import type { TreeNode } from "../../types/tree";
-import { HTTP_METHODS } from "../../types/tree";
+import { ADD_LABELS, DELETABLE_TYPES, HTTP_METHODS } from "../../types/tree";
 import type { HttpMethod } from "../../types/tree";
 import TreeNodeComponent from "./TreeNode";
 import TreeSearch from "./TreeSearch";
+import TreeContextMenu from "./TreeContextMenu";
 import { usePromptDialog } from "../shared/PromptDialog";
 import {
   addPathAction,
@@ -16,7 +17,7 @@ import {
   addRequestBodyAction,
   addServerAction,
   addTagAction,
-  deleteNodeAction,
+  confirmDeleteAction,
 } from "../../store/actions/tree-actions";
 
 function filterTree(nodes: TreeNode[], query: string): TreeNode[] {
@@ -44,6 +45,8 @@ export default function SpecTree() {
   const setSelectedPath = useSpecStore((s) => s.setSelectedPath);
   const [searchQuery, setSearchQuery] = useState("");
   const [prompt, promptDialog] = usePromptDialog();
+  const [menu, setMenu] = useState<{ node: TreeNode; x: number; y: number } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
 
   const tree = useMemo(() => {
     if (!spec) return [];
@@ -124,13 +127,26 @@ export default function SpecTree() {
   }, [prompt]);
 
   const handleDelete = useCallback((node: TreeNode) => {
-    const confirmed = window.confirm(
-      `Delete "${node.label}"?`,
-    );
-    if (confirmed) {
-      deleteNodeAction(node.path);
-    }
+    void confirmDeleteAction(node.path, node.label);
   }, []);
+
+  const handleContextMenu = useCallback((node: TreeNode, e: React.MouseEvent) => {
+    if (!(node.type in ADD_LABELS) && !DELETABLE_TYPES.has(node.type)) return;
+    e.preventDefault();
+    setMenu({ node, x: e.clientX, y: e.clientY });
+  }, []);
+
+  function menuItems(node: TreeNode) {
+    const items = [];
+    const addLabel = ADD_LABELS[node.type];
+    if (addLabel) {
+      items.push({ label: addLabel, action: () => void handleAdd(node) });
+    }
+    if (DELETABLE_TYPES.has(node.type)) {
+      items.push({ label: "Delete", action: () => handleDelete(node) });
+    }
+    return items;
+  }
 
   if (!spec) {
     return (
@@ -159,11 +175,20 @@ export default function SpecTree() {
               onSelect={handleSelect}
               onAdd={handleAdd}
               onDelete={handleDelete}
+              onContextMenu={handleContextMenu}
               searchQuery={searchQuery}
             />
           ))
         )}
       </div>
+      {menu && (
+        <TreeContextMenu
+          x={menu.x}
+          y={menu.y}
+          items={menuItems(menu.node)}
+          onClose={closeMenu}
+        />
+      )}
       {promptDialog}
     </div>
   );

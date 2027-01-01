@@ -1,6 +1,10 @@
 import { useState, useCallback } from "react";
 import type { TreeNode as TreeNodeType } from "../../types/tree";
-import { METHOD_COLORS, SECTION_LABELS } from "../../types/tree";
+import {
+  ADD_LABELS,
+  DELETABLE_TYPES,
+  METHOD_COLORS,
+} from "../../types/tree";
 
 interface TreeNodeProps {
   node: TreeNodeType;
@@ -8,6 +12,7 @@ interface TreeNodeProps {
   onSelect: (path: string[]) => void;
   onAdd?: (node: TreeNodeType) => void;
   onDelete?: (node: TreeNodeType) => void;
+  onContextMenu?: (node: TreeNodeType, e: React.MouseEvent) => void;
   depth?: number;
   searchQuery?: string;
 }
@@ -17,63 +22,6 @@ function pathsEqual(a: string[] | null, b: string[]): boolean {
   if (a.length !== b.length) return false;
   return a.every((seg, i) => seg === b[i]);
 }
-
-function getNodeIcon(type: TreeNodeType["type"]): string {
-  switch (type) {
-    case "info":
-      return "ℹ";
-    case "servers":
-    case "server":
-      return "⬡";
-    case "tags":
-    case "tag":
-      return "⏿";
-    case "paths":
-      return "⤷";
-    case "path":
-      return "/";
-    case "operation":
-      return "→";
-    case "components":
-      return "◈";
-    case "schemas":
-    case "schema":
-      return "{ }";
-    case "responses":
-    case "response":
-      return "↩";
-    case "parameters":
-    case "parameter":
-      return "?";
-    case "requestBodies":
-    case "requestBody":
-      return "↗";
-    default:
-      return "•";
-  }
-}
-
-const ADDABLE_TYPES = new Set([
-  "paths",
-  "schemas",
-  "responses",
-  "parameters",
-  "requestBodies",
-  "servers",
-  "tags",
-  "path",
-]);
-
-const DELETABLE_TYPES = new Set([
-  "path",
-  "operation",
-  "schema",
-  "response",
-  "parameter",
-  "requestBody",
-  "server",
-  "tag",
-]);
 
 function HighlightedLabel({
   text,
@@ -111,6 +59,7 @@ export default function TreeNodeComponent({
   onSelect,
   onAdd,
   onDelete,
+  onContextMenu,
   depth = 0,
   searchQuery,
 }: TreeNodeProps) {
@@ -118,7 +67,7 @@ export default function TreeNodeComponent({
   const [hovered, setHovered] = useState(false);
   const hasChildren = node.children.length > 0;
   const isSelected = pathsEqual(selectedPath, node.path);
-  const canAdd = ADDABLE_TYPES.has(node.type);
+  const canAdd = node.type in ADD_LABELS;
   const canDelete = DELETABLE_TYPES.has(node.type);
   const handleToggle = useCallback(
     (e: React.MouseEvent) => {
@@ -132,7 +81,10 @@ export default function TreeNodeComponent({
 
   const handleSelect = useCallback(() => {
     onSelect(node.path);
-  }, [onSelect, node.path]);
+    if (depth === 0 && hasChildren) {
+      setExpanded((prev) => !prev);
+    }
+  }, [onSelect, node.path, depth, hasChildren]);
 
   const handleAdd = useCallback(
     (e: React.MouseEvent) => {
@@ -151,63 +103,53 @@ export default function TreeNodeComponent({
   );
 
   const methodColor = node.method ? METHOD_COLORS[node.method] : "";
-  const sectionLabel = SECTION_LABELS[node.type];
-  const displayLabel = node.type === "operation" && node.method
-    ? node.method.toUpperCase()
-    : node.label;
+  const isSection = depth === 0;
+  const showCount = isSection && hasChildren;
 
   return (
-    <div>
+    <div className={isSection ? "mt-2 first:mt-0" : ""}>
       <button
         type="button"
         onClick={handleSelect}
+        onContextMenu={(e) => onContextMenu?.(node, e)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className={`group flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-sm transition-colors ${
+        title={node.method ? node.summary : node.label}
+        className={`flex h-8 w-full items-center gap-1.5 rounded-md px-1.5 text-left text-sm transition-colors ${
           isSelected
             ? "bg-blue-100 text-blue-900 dark:bg-blue-900 dark:text-blue-100"
             : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-        }`}
-        style={{ paddingLeft: `${depth * 12 + 4}px` }}
+        } ${isSection ? "font-semibold text-gray-900 dark:text-gray-100" : ""}`}
       >
         {hasChildren ? (
           <span
             onClick={handleToggle}
-            className="flex h-4 w-4 shrink-0 items-center justify-center text-xs text-gray-400"
+            className="flex h-6 w-5 shrink-0 items-center justify-center text-sm text-gray-400"
             role="button"
             tabIndex={-1}
           >
             {expanded ? "▾" : "▸"}
           </span>
         ) : (
-          <span className="h-4 w-4 shrink-0" />
+          <span className="w-5 shrink-0" />
         )}
 
-        <span
-          className={`shrink-0 text-xs ${methodColor || "text-gray-400 dark:text-gray-500"}`}
-        >
-          {getNodeIcon(node.type)}
-        </span>
-
-        <span
-          className={`truncate ${
-            node.type === "operation" && node.method
-              ? `font-mono text-xs font-semibold ${methodColor}`
-              : sectionLabel && depth === 0
-                ? "font-semibold text-gray-900 dark:text-gray-100"
-                : ""
-          }`}
-        >
-          <HighlightedLabel text={displayLabel} query={searchQuery} />
-        </span>
-
-        {node.type === "operation" && node.label !== displayLabel && (
-          <span className="truncate text-xs text-gray-400 dark:text-gray-500">
-            {node.label.replace(`${displayLabel} `, "")}
+        {node.method ? (
+          <>
+            <span className={`w-14 shrink-0 font-mono text-xs font-bold uppercase ${methodColor}`}>
+              <HighlightedLabel text={node.method.toUpperCase()} query={searchQuery} />
+            </span>
+            <span className="truncate text-gray-500 dark:text-gray-400">
+              {node.summary}
+            </span>
+          </>
+        ) : (
+          <span className="truncate">
+            <HighlightedLabel text={node.label} query={searchQuery} />
           </span>
         )}
 
-        <span className="ml-auto flex shrink-0 items-center gap-0.5">
+        <span className="ml-auto flex shrink-0 items-center gap-1">
           {node.hasErrors && (
             <span className="text-xs text-red-500">●</span>
           )}
@@ -216,7 +158,7 @@ export default function TreeNodeComponent({
               onClick={handleAdd}
               role="button"
               tabIndex={-1}
-              className="rounded px-0.5 text-xs text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+              className="flex h-6 w-6 items-center justify-center rounded text-base text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-200"
               title="Add"
             >
               +
@@ -227,17 +169,22 @@ export default function TreeNodeComponent({
               onClick={handleDelete}
               role="button"
               tabIndex={-1}
-              className="rounded px-0.5 text-xs text-gray-400 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900 dark:hover:text-red-400"
+              className="flex h-6 w-6 items-center justify-center rounded text-base text-gray-400 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900 dark:hover:text-red-400"
               title="Delete"
             >
               ×
+            </span>
+          )}
+          {showCount && (
+            <span className="min-w-6 rounded-full bg-gray-200 px-1.5 text-center text-xs font-normal text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+              {node.children.length}
             </span>
           )}
         </span>
       </button>
 
       {hasChildren && expanded && (
-        <div>
+        <div className="ml-4 border-l border-gray-200 pl-1.5 dark:border-gray-700">
           {node.children.map((child) => (
             <TreeNodeComponent
               key={child.path.join("/")}
@@ -246,6 +193,7 @@ export default function TreeNodeComponent({
               onSelect={onSelect}
               onAdd={onAdd}
               onDelete={onDelete}
+              onContextMenu={onContextMenu}
               depth={depth + 1}
               searchQuery={searchQuery}
             />

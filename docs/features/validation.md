@@ -11,7 +11,7 @@ spec-store.updateField(path, value)
   ↓
 YAML document updated
   ↓
-triggerValidation() schedules debounced validation (300ms)
+Store subscription schedules validation (also after undo and redo)
   ↓
 validateSpecDebounced() called after 300ms idle
   ↓
@@ -66,7 +66,7 @@ function parseValidationErrors(err: any): ValidationError[] {
 }
 ```
 
-**Validation library**: Currently uses `@apidevtools/swagger-parser`. Future migration to Redocly planned (see `thoughts/tickets/plan_openapi_visual_editor.md`).
+**Validation library**: Currently uses `@apidevtools/swagger-parser`. In the webview it needs the `util` npm package in place of the Node module.
 
 ### Debounced Validation
 
@@ -85,7 +85,7 @@ const validateSpecDebounced = debounce(async () => {
 // Triggered on every spec change
 updateField: (path, value) => {
   applyEdit(document, path, value);
-  set({ spec: documentToSpec(document), isDirty: true });
+  set({ spec: documentToSpec(document) });
   validateSpecDebounced();  // Schedule validation
 }
 ```
@@ -403,22 +403,6 @@ try {
   useAppStore.getState().setError(`Failed to open file: ${err.message}`);
 }
 ```
-
-## Future: Redocly Integration
-
-Planned migration from SwaggerParser to Redocly (see `thoughts/tickets/plan_openapi_visual_editor.md`):
-
-```typescript
-import { bundle, lint } from '@redocly/openapi-core';
-
-// Redocly provides:
-// - Faster validation
-// - More detailed error messages
-// - Linting rules (beyond spec compliance)
-// - Better $ref resolution
-```
-
-**Status**: Not implemented yet. Current code uses SwaggerParser.
 
 ## Testing
 

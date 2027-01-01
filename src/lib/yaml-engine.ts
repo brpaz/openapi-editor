@@ -39,7 +39,12 @@ export function applyEdit(
   path: (string | number)[],
   value: unknown,
 ): void {
-  document.setIn(path, value);
+  if (value === undefined) {
+    if (document.hasIn(path)) document.deleteIn(path);
+    return;
+  }
+  // Stored as a node so that later edits can reach inside it.
+  document.setIn(path, document.createNode(value));
 }
 
 export function addToMap(
@@ -49,7 +54,7 @@ export function addToMap(
   value: unknown,
 ): void {
   const fullPath = [...path, key];
-  document.setIn(fullPath, value);
+  applyEdit(document, fullPath, value);
 }
 
 export function deleteAtPath(

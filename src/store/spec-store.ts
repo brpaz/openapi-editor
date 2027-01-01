@@ -15,15 +15,6 @@ import {
 import { validateSpecDebounced } from "../lib/validator";
 import { SPEC_TEMPLATE } from "../lib/spec-template";
 
-/** Clone a YAML Document by re-parsing its string output (preserves AST structure). */
-function cloneDocument(doc: Document): Document {
-  const result = parseYaml(doc.toString());
-  if (!result.ok) {
-    throw new Error(`Failed to clone YAML document: ${result.error}`);
-  }
-  return result.result.document;
-}
-
 const emptyValidation: ValidationResult = {
   errors: [],
   counts: { error: 0, warning: 0, info: 0 },
@@ -33,6 +24,7 @@ const initialState: SpecState = {
   spec: null,
   yamlDocument: null,
   filePath: null,
+  savedContent: null,
   isDirty: false,
   selectedPath: null,
   validation: emptyValidation,
@@ -41,24 +33,14 @@ const initialState: SpecState = {
 type UndoState = {
   spec: oas31.OpenAPIObject | null;
   yamlDocument: Document | null;
-  isDirty: boolean;
 };
-
-function triggerValidation(
-  doc: Document | null,
-  setValidation: (result: ValidationResult) => void,
-): void {
-  if (!doc) return;
-  const yaml = stringifyYaml(doc);
-  validateSpecDebounced(yaml, setValidation);
-}
 
 export const useSpecStore = create<SpecStore>()(
   temporal(
     (set, get) => ({
       ...initialState,
 
-      openFile: async (path: string, content: string) => {
+      openFile: async (path: string | null, content: string) => {
         const outcome = parseYaml(content);
         if (!outcome.ok) {
           throw new Error(`Failed to parse YAML: ${outcome.error}`);
@@ -77,16 +59,16 @@ export const useSpecStore = create<SpecStore>()(
           spec,
           yamlDocument: outcome.result.document,
           filePath: path,
-          isDirty: false,
+          savedContent: path === null ? null : stringifyYaml(outcome.result.document),
           selectedPath: null,
           validation: emptyValidation,
         });
-
-        triggerValidation(outcome.result.document, get().setValidation);
+        // History must not cross documents: undo would put one file's content under another's path.
+        useSpecStore.temporal.getState().clear();
       },
 
-      newSpec: () => {
-        const outcome = parseYaml(SPEC_TEMPLATE);
+      newSpec: (content = SPEC_TEMPLATE) => {
+        const outcome = parseYaml(content);
         if (!outcome.ok) {
           throw new Error(`Invalid spec template: ${outcome.error}`);
         }
@@ -95,12 +77,11 @@ export const useSpecStore = create<SpecStore>()(
           spec: outcome.result.spec,
           yamlDocument: outcome.result.document,
           filePath: null,
-          isDirty: false,
+          savedContent: stringifyYaml(outcome.result.document),
           selectedPath: null,
           validation: emptyValidation,
         });
-
-        triggerValidation(outcome.result.document, get().setValidation);
+        useSpecStore.temporal.getState().clear();
       },
 
       save: () => {
@@ -119,41 +100,35 @@ export const useSpecStore = create<SpecStore>()(
         const { spec, yamlDocument } = get();
         if (!spec || !yamlDocument) return;
 
-        const newDoc = cloneDocument(yamlDocument);
+        const newDoc = yamlDocument.clone();
         applyEdit(newDoc, path, value);
         const newSpec = documentToSpec(newDoc);
 
         set({
           spec: newSpec,
           yamlDocument: newDoc,
-          isDirty: true,
         });
-
-        triggerValidation(newDoc, get().setValidation);
       },
 
       addElement: (path: string[], key: string, value: unknown) => {
         const { spec, yamlDocument } = get();
         if (!spec || !yamlDocument) return;
 
-        const newDoc = cloneDocument(yamlDocument);
+        const newDoc = yamlDocument.clone();
         addToMap(newDoc, path, key, value);
         const newSpec = documentToSpec(newDoc);
 
         set({
           spec: newSpec,
           yamlDocument: newDoc,
-          isDirty: true,
         });
-
-        triggerValidation(newDoc, get().setValidation);
       },
 
       removeElement: (path: string[]) => {
         const { spec, yamlDocument } = get();
         if (!spec || !yamlDocument) return;
 
-        const newDoc = cloneDocument(yamlDocument);
+        const newDoc = yamlDocument.clone();
         const deleted = deleteAtPath(newDoc, path);
         if (!deleted) return;
 
@@ -162,10 +137,7 @@ export const useSpecStore = create<SpecStore>()(
         set({
           spec: newSpec,
           yamlDocument: newDoc,
-          isDirty: true,
         });
-
-        triggerValidation(newDoc, get().setValidation);
       },
 
       setSelectedPath: (path: string[] | null) => {
@@ -176,8 +148,8 @@ export const useSpecStore = create<SpecStore>()(
         set({ validation: result });
       },
 
-      markClean: () => {
-        set({ isDirty: false });
+      markSaved: (path: string, content: string) => {
+        set({ filePath: path, savedContent: content });
       },
 
       reset: () => {
@@ -188,13 +160,27 @@ export const useSpecStore = create<SpecStore>()(
       partialize: (state): UndoState => ({
         spec: state.spec,
         yamlDocument: state.yamlDocument,
-        isDirty: state.isDirty,
       }),
       equality: (pastState, currentState) =>
         pastState.spec === currentState.spec,
     },
   ),
 );
+
+// Derived here so that edits, undo, redo and save all stay consistent.
+useSpecStore.subscribe((state, previous) => {
+  const documentChanged = state.yamlDocument !== previous.yamlDocument;
+  if (!documentChanged && state.savedContent === previous.savedContent) return;
+
+  const yaml = state.yamlDocument && stringifyYaml(state.yamlDocument);
+  const isDirty = yaml !== null && yaml !== state.savedContent;
+  if (isDirty !== state.isDirty) {
+    useSpecStore.setState({ isDirty });
+  }
+  if (documentChanged && yaml !== null) {
+    validateSpecDebounced(yaml, state.setValidation);
+  }
+});
 
 export const useTemporalStore = <T>(
   selector: (state: TemporalState<UndoState>) => T,

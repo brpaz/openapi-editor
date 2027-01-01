@@ -6,6 +6,7 @@ import { useAppStore } from "../app-store";
 import { saveRecentFiles, type RecentFileEntry } from "../../lib/recent-files";
 import { YAML_EXTENSIONS } from "../../types/editor";
 import { confirmUnsavedChanges } from "../../hooks/useCloseHandler";
+import demoSpec from "../../../example-spec.yaml?raw";
 
 export async function openFileAction(): Promise<void> {
   const canProceed = await confirmUnsavedChanges();
@@ -54,16 +55,14 @@ export async function openRecentFileAction(path: string): Promise<void> {
 
 export async function saveFileAction(): Promise<boolean> {
   const { filePath } = useSpecStore.getState();
-  const yamlString = useSpecStore.getState().save();
-  if (!yamlString) return false;
-
   if (!filePath) {
     return saveAsAction();
   }
 
-  await writeTextFile(filePath, yamlString);
-  useSpecStore.getState().markClean();
-  return true;
+  const yamlString = useSpecStore.getState().save();
+  if (!yamlString) return false;
+
+  return writeSpec(filePath, yamlString);
 }
 
 export async function saveAsAction(): Promise<boolean> {
@@ -76,10 +75,22 @@ export async function saveAsAction(): Promise<boolean> {
   });
   if (!path) return false;
 
-  await writeTextFile(path, yamlString);
-  useSpecStore.getState().markClean();
+  if (!(await writeSpec(path, yamlString))) return false;
   useAppStore.getState().addRecentFile(path);
   persistRecentFiles();
+  return true;
+}
+
+async function writeSpec(path: string, content: string): Promise<boolean> {
+  try {
+    useAppStore.getState().setError(null);
+    await writeTextFile(path, content);
+  } catch (e) {
+    // Tauri commands reject with a plain string.
+    useAppStore.getState().setError(`Failed to save file: ${String(e)}`);
+    return false;
+  }
+  useSpecStore.getState().markSaved(path, content);
   return true;
 }
 
@@ -87,6 +98,12 @@ export async function newSpecAction(): Promise<void> {
   const canProceed = await confirmUnsavedChanges();
   if (!canProceed) return;
   useSpecStore.getState().newSpec();
+}
+
+export async function openDemoAction(): Promise<void> {
+  const canProceed = await confirmUnsavedChanges();
+  if (!canProceed) return;
+  useSpecStore.getState().newSpec(demoSpec);
 }
 
 export async function copyToClipboardAction(): Promise<void> {
@@ -103,7 +120,7 @@ export async function pasteFromClipboardAction(): Promise<void> {
     useAppStore.getState().setError(null);
     const text = await readText();
     if (!text) return;
-    await useSpecStore.getState().openFile("", text);
+    await useSpecStore.getState().openFile(null, text);
   } catch (e) {
     const message =
       e instanceof Error ? e.message : "Failed to parse clipboard content";

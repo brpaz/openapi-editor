@@ -3,7 +3,8 @@ import { useSpecStore } from "../../store/spec-store";
 import { HTTP_METHODS } from "../../types/tree";
 import type { HttpMethod } from "../../types/tree";
 import type { oas31 } from "openapi3-ts";
-import { addOperationAction, addPathAction, deleteNodeAction } from "../../store/actions/tree-actions";
+import { addOperationAction, addPathAction } from "../../store/actions/tree-actions";
+import ListPage from "../shared/ListPage";
 import { usePromptDialog } from "../shared/PromptDialog";
 
 interface PathPanelProps {
@@ -119,7 +120,6 @@ export default memo(PathPanelInner);
 
 export function PathsListPanel() {
   const spec = useSpecStore((s) => s.spec);
-  const setSelectedPath = useSpecStore((s) => s.setSelectedPath);
   const [prompt, promptDialog] = usePromptDialog();
 
   const handleAdd = useCallback(async () => {
@@ -133,50 +133,23 @@ export function PathsListPanel() {
   const paths = spec.paths ? Object.keys(spec.paths) : [];
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto p-6">
-      <h2 className="mb-6 text-lg font-semibold text-gray-900 dark:text-gray-100">
-        Paths
-      </h2>
-
-      {paths.length === 0 ? (
-        <p className="py-4 text-center text-sm text-gray-400 dark:text-gray-500">
-          No paths defined
-        </p>
-      ) : (
-        <div className="space-y-2">
-          {paths.map((pathKey) => (
-            <div
-              key={pathKey}
-              className="flex items-center justify-between rounded border border-gray-200 p-3 dark:border-gray-700"
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedPath(["paths", pathKey])}
-                className="text-left font-mono text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-              >
-                {pathKey}
-              </button>
-              <button
-                type="button"
-                onClick={() => deleteNodeAction(["paths", pathKey])}
-                className="rounded px-1 text-xs text-gray-400 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900 dark:hover:text-red-400"
-                title="Remove path"
-              >
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-      <button
-        type="button"
-        onClick={handleAdd}
-        className="mt-2 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-      >
-        + Add path
-      </button>
+    <>
+      <ListPage
+        title="Paths"
+        addLabel="Add path"
+        emptyLabel="No paths defined"
+        onAdd={handleAdd}
+        monospace
+        items={paths.map((pathKey) => ({
+          path: ["paths", pathKey],
+          label: pathKey,
+          detail: HTTP_METHODS.filter((m) => spec.paths?.[pathKey]?.[m]).map((m) => (
+            <MethodBadge key={m} method={m} />
+          )),
+        }))}
+      />
       {promptDialog}
-    </div>
+    </>
   );
 }
 

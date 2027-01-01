@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { useSpecStore } from "./spec-store";
+import { validateSpecDebounced } from "../lib/validator";
 
 vi.mock("../lib/validator", () => ({
   validateSpecDebounced: vi.fn(),
@@ -102,9 +103,11 @@ describe("spec-store", () => {
   });
 
   describe("removeElement", () => {
-    it("removes a key and sets isDirty", () => {
-      getState().newSpec();
-      getState().addElement(["paths"], "/users", {});
+    it("removes a key and sets isDirty", async () => {
+      await getState().openFile(
+        "/test/file.yaml",
+        VALID_YAML.replace("paths: {}", "paths:\n  /users: {}"),
+      );
       getState().removeElement(["paths", "/users"]);
       const state = getState();
       expect(state.isDirty).toBe(true);
@@ -152,12 +155,39 @@ describe("spec-store", () => {
     });
   });
 
-  describe("markClean", () => {
-    it("sets isDirty to false", () => {
+  describe("editing values set earlier", () => {
+    it("can edit inside an object that a previous edit added", () => {
+      getState().newSpec();
+      getState().addElement(["paths"], "/users", { get: { responses: {} } });
+      getState().updateField(["paths", "/users", "get", "summary"], "List");
+      expect(getState().getYamlString()).toContain("summary: List");
+    });
+
+    it("removes the key when a field is cleared", () => {
+      getState().newSpec();
+      getState().updateField(["info", "description"], "text");
+      getState().updateField(["info", "description"], undefined);
+      expect(getState().getYamlString()).not.toContain("description");
+    });
+  });
+
+  describe("validation", () => {
+    it("validates the restored document after undo", () => {
+      getState().newSpec();
+      getState().updateField(["info", "title"], "Changed");
+      vi.mocked(validateSpecDebounced).mockClear();
+      useSpecStore.temporal.getState().undo();
+      expect(validateSpecDebounced).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("markSaved", () => {
+    it("records the path and clears isDirty", () => {
       getState().newSpec();
       getState().updateField(["info", "title"], "Dirty");
       expect(getState().isDirty).toBe(true);
-      getState().markClean();
+      getState().markSaved("/test/new.yaml", getState().save() ?? "");
+      expect(getState().filePath).toBe("/test/new.yaml");
       expect(getState().isDirty).toBe(false);
     });
   });

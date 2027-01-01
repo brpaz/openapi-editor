@@ -1,4 +1,6 @@
 import { useState, useCallback } from "react";
+import Markdown, { type Components } from "react-markdown";
+import { openUrl } from "@tauri-apps/plugin-opener";
 
 interface MarkdownEditorProps {
   value: string;
@@ -9,6 +11,21 @@ interface MarkdownEditorProps {
 }
 
 type Tab = "write" | "preview";
+
+// Following a link inside the webview would replace the editor and lose unsaved changes.
+const PREVIEW_COMPONENTS: Components = {
+  a: ({ href, children }) => (
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        if (href) openUrl(href).catch(() => {});
+      }}
+    >
+      {children}
+    </a>
+  ),
+};
 
 export default function MarkdownEditor({
   value,
@@ -64,9 +81,9 @@ export default function MarkdownEditor({
       ) : (
         <div className="mt-1 min-h-[6rem] rounded border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/50">
           {value ? (
-            <pre className="whitespace-pre-wrap text-sm text-gray-900 dark:text-gray-100">
-              {value}
-            </pre>
+            <div className="markdown-preview text-sm text-gray-900 dark:text-gray-100">
+              <Markdown components={PREVIEW_COMPONENTS}>{value}</Markdown>
+            </div>
           ) : (
             <p className="text-sm text-gray-400 dark:text-gray-500">
               Nothing to preview
