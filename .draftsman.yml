@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://brpaz.github.io/draftsman/schema/config.schema.json
+tag-format: "v{{version}}"
+breaking-section: "Breaking Changes"
+
+# First match wins: scoped rules go before the rule for their type.
+categories:
+  - type: feat
+    section: "🚀 Features"
+  - type: fix
+    scope: security
+    section: "🔐 Security updates"
+  - type: fix
+    scope: deps
+    section: "🧩 Dependency Updates"
+    collapse-after: 5
+  - type: fix
+    section: "🐛 Bug Fixes"
+  - type: chore
+    scope: security
+    section: "🔐 Security updates"
+  - type: chore
+    scope: deps
+    section: "🧩 Dependency Updates"
+    collapse-after: 5
+  - type: chore
+    section: "⚠️ Maintenance"
+  - type: docs
+    section: "📄 Documentation"
+
+# The built-in template without its version heading: the release title and the
+# CHANGELOG entry already carry the version.
+template: |
+  # What's Changed
+
+  {{range .Packages}}{{range .Sections}}## {{.Name}}
+  {{if .Collapsed}}<details>
+  <summary>{{len .Entries}} changes</summary>
+
+  {{end}}{{range .Entries}}- {{if .Breaking}}**💥 BREAKING:** {{end}}{{.Description}}{{if .PR}} ({{if .PR.Link}}[#{{.PR.Number}}]({{.PR.Link}}){{else}}#{{.PR.Number}}{{end}}){{end}} by {{if .AuthorRef}}[@{{.AuthorRef.Login}}]({{.AuthorRef.ProfileURL}}){{else}}{{.Author}}{{end}}
+  {{end}}{{if .Collapsed}}
+  </details>
+  {{end}}
+  {{end}}{{if $.CompareURL}}
+  **Full Changelog**: {{$.CompareURL}}
+  {{end}}{{end}}
