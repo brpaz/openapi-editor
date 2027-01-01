@@ -6,6 +6,11 @@
   A cross-platform desktop application for visually editing OpenAPI 3.1 specifications. Edit your API specs using form-based panels instead of writing raw YAML.
   
   Built with [Tauri 2](https://v2.tauri.app/), React 19, and Tailwind CSS v4.
+
+  [![CI](https://img.shields.io/github/actions/workflow/status/brpaz/openapi-editor/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/brpaz/openapi-editor/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/brpaz/openapi-editor?style=for-the-badge)](https://github.com/brpaz/openapi-editor/releases/latest)
+  [![License](https://img.shields.io/github/license/brpaz/openapi-editor?style=for-the-badge)](LICENSE.md)
+  [![Built with Claude](https://img.shields.io/badge/Built_with-Claude-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.com/claude-code)
 </div>
 
 > [!WARNING]
