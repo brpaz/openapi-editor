@@ -23,7 +23,7 @@
 - Tree sidebar navigation with search and filtering
 - YAML file I/O with comment preservation
 - Clipboard paste and copy support
-- Real-time inline validation via Redocly
+- Real-time inline validation
 - Full undo/redo
 - Dark mode with system theme detection
 - Create new specs from scratch
@@ -98,9 +98,8 @@ See the [docs/](docs/) folder for detailed documentation.
 - **Styling:** Tailwind CSS v4
 - **State management:** Zustand 5 + Zundo (undo/redo)
 - **YAML Parsing:** eemeli/yaml (comment-preserving)
-- **Validation:** @redocly/openapi-core
+- **Validation:** @apidevtools/swagger-parser
 - **OpenAPI types:** openapi3-ts
-- **$ref resolution:** @apidevtools/swagger-parser
 
 
 ## License
