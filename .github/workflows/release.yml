@@ -25,30 +25,33 @@ jobs:
     steps:
       - name: Resolve tag and release notes
         id: resolve-tag
+        # Passed as variables: expressions inside the script would be executed as shell code.
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          RELEASE_NOTES: ${{ github.event.release.body }}
         run: |
-          if [ "${{ github.event_name }}" = "release" ]; then
-            TAG="${{ github.event.release.tag_name }}"
-            RELEASE_NOTES="${{ github.event.release.body }}"
-          else
-            TAG="${{ inputs.tag }}"
-            RELEASE_NOTES=""
-          fi
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
-          echo "release_notes<<EOF" >> $GITHUB_OUTPUT
-          echo "$RELEASE_NOTES" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          # A random delimiter keeps the notes from ending the block and defining other outputs.
+          DELIMITER="EOF_$(openssl rand -hex 16)"
+          {
+            echo "release_notes<<$DELIMITER"
+            echo "$RELEASE_NOTES"
+            echo "$DELIMITER"
+          } >> "$GITHUB_OUTPUT"
           echo "Resolved tag: $TAG"
 
       - name: Get commit SHA
         id: get-sha
+        env:
+          TAG: ${{ steps.resolve-tag.outputs.tag }}
         run: |
-          if [ "${{ github.event_name }}" = "release" ]; then
-            SHA="${{ github.sha }}"
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            SHA="$GITHUB_SHA"
           else
             # For workflow_dispatch, resolve tag to SHA
-            SHA=$(git ls-remote https://github.com/${{ github.repository }} refs/tags/${{ steps.resolve-tag.outputs.tag }} | cut -f1)
+            SHA=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" "refs/tags/$TAG" | cut -f1)
           fi
-          echo "sha=$SHA" >> $GITHUB_OUTPUT
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Verifying commit: $SHA"
 
       - name: Check CI status
