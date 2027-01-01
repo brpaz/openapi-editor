@@ -187,7 +187,7 @@ importers:
     dependencies:
       '@apidevtools/swagger-parser':
         specifier: ^13.0.0
-        version: 13.1.1(openapi-types@12.1.3)
+        version: 13.1.1(openapi-types@13.1.1)
       '@tailwindcss/vite':
         specifier: ^4.1.18
         version: 4.3.5(vite@8.4.6(jiti@2.7.0)(yaml@2.9.1))
@@ -207,8 +207,8 @@ importers:
         specifier: ^2
         version: 2.7.3
       openapi-types:
-        specifier: ^12.1.3
-        version: 12.1.3
+        specifier: ^13.0.0
+        version: 13.1.1
       openapi3-ts:
         specifier: ^4.5.0
         version: 4.7.0
@@ -1262,8 +1262,8 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  openapi-types@12.1.3:
-    resolution: {integrity: sha512-N4YtSYJqghVu4iek2ZUvcN/0aqH1kRDuNqzcycDxhOUpg7GdvLa2F3DgS6yBNhInhv2r/6I0Flkn7CqL8+nIcw==}
+  openapi-types@13.1.1:
+    resolution: {integrity: sha512-t5nEPDFpCBY0Sz0MwZ+D8W0u/cOuYJ/xuN9RnUv76yFyKHE3b+dA//UMqJcc2wy4g+AEwcTOpdke5CLs20GddA==}
 
   openapi3-ts@4.7.0:
     resolution: {integrity: sha512-U+D1Cpg2rnCgzaDWlu3V9k4T5cH1ftQVkgHSq51cbmvKq2X8y3+HWUjaDE9TuFUePBgsQrPsllPTCXgHmbTSmA==}
@@ -1559,7 +1559,7 @@ snapshots:
 
   '@apidevtools/swagger-methods@3.0.2': {}
 
-  '@apidevtools/swagger-parser@13.1.1(openapi-types@12.1.3)':
+  '@apidevtools/swagger-parser@13.1.1(openapi-types@13.1.1)':
     dependencies:
       '@apidevtools/json-schema-ref-parser': 16.1.12(@types/json-schema@7.0.15)
       '@apidevtools/openapi-schemas': 2.1.0
@@ -1568,7 +1568,7 @@ snapshots:
       ajv: 8.21.0
       ajv-draft-04: 1.0.0(ajv@8.21.0)
       call-me-maybe: 1.0.2
-      openapi-types: 12.1.3
+      openapi-types: 13.1.1
 
   '@babel/code-frame@7.29.20':
     dependencies:
@@ -2430,7 +2430,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  openapi-types@12.1.3: {}
+  openapi-types@13.1.1: {}
 
   openapi3-ts@4.7.0:
     dependencies:
