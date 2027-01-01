@@ -34,10 +34,11 @@ interface MenuDropdownProps {
   items: MenuEntry[];
   isOpen: boolean;
   onToggle: () => void;
+  onHover: () => void;
   onClose: () => void;
 }
 
-function MenuDropdown({ label, items, isOpen, onToggle, onClose }: MenuDropdownProps) {
+function MenuDropdown({ label, items, isOpen, onToggle, onHover, onClose }: MenuDropdownProps) {
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,6 +57,7 @@ function MenuDropdown({ label, items, isOpen, onToggle, onClose }: MenuDropdownP
       <button
         type="button"
         onClick={onToggle}
+        onMouseEnter={onHover}
         className={`rounded px-3 py-1 text-sm ${
           isOpen
             ? "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100"
@@ -124,6 +126,11 @@ export default function Toolbar() {
     [],
   );
 
+  // As in native menu bars, hovering switches menus only once one is open.
+  const hoverMenu = useCallback((name: string) => {
+    setOpenMenu((prev) => (prev === null ? null : name));
+  }, []);
+
   useEffect(() => {
     if (!openMenu) return;
     function handleClick(e: MouseEvent) {
@@ -174,6 +181,7 @@ export default function Toolbar() {
         items={fileItems}
         isOpen={openMenu === "file"}
         onToggle={() => toggleMenu("file")}
+        onHover={() => hoverMenu("file")}
         onClose={closeMenu}
       />
       <MenuDropdown
@@ -181,6 +189,7 @@ export default function Toolbar() {
         items={editItems}
         isOpen={openMenu === "edit"}
         onToggle={() => toggleMenu("edit")}
+        onHover={() => hoverMenu("edit")}
         onClose={closeMenu}
       />
       <MenuDropdown
@@ -188,6 +197,7 @@ export default function Toolbar() {
         items={viewItems}
         isOpen={openMenu === "view"}
         onToggle={() => toggleMenu("view")}
+        onHover={() => hoverMenu("view")}
         onClose={closeMenu}
       />
       <MenuDropdown
@@ -195,6 +205,7 @@ export default function Toolbar() {
         items={helpItems}
         isOpen={openMenu === "help"}
         onToggle={() => toggleMenu("help")}
+        onHover={() => hoverMenu("help")}
         onClose={closeMenu}
       />
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
